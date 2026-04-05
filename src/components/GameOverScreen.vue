@@ -15,47 +15,48 @@ function onRestart() {
 </script>
 
 <template>
-  <div class="gameover-screen">
-    <div class="gameover-content">
-      <pre class="gameover-art">{{ art }}</pre>
+  <div class="gameover-screen go-screen flex flex-col items-center justify-center h-dvh px-6 py-8 text-center relative go-shake">
+    <div class="gameover-content flex flex-col items-center gap-4 max-w-[340px] z-1">
+      <pre
+        class="gameover-art text-base leading-tight text-accent go-fade-in"
+        style="text-shadow: 0 0 12px var(--color-accent-glow)"
+      >{{ art }}</pre>
 
-      <h1 class="gameover-title">FIN DE PARTIE</h1>
+      <h1
+        class="gameover-title font-mono text-3xl font-bold text-accent tracking-[0.2rem] m-0 overflow-hidden whitespace-nowrap go-typewriter"
+        style="text-shadow: 0 0 20px var(--color-accent-glow)"
+      >FIN DE PARTIE</h1>
 
-      <p class="gameover-reason">{{ game.gameOverReason }}</p>
+      <p class="gameover-reason text-sm text-text-main leading-relaxed px-4 py-3 bg-bg-panel rounded-lg border-l-[3px] border-accent go-slide-reason">{{ game.gameOverReason }}</p>
 
-      <div class="gameover-stats">
-        <div class="stat">
-          <span class="stat-value">{{ game.turn }}</span>
-          <span class="stat-label">tours survecus</span>
+      <div class="gameover-stats flex gap-8 my-2">
+        <div class="stat flex flex-col items-center gap-1 go-slide-stat-1">
+          <span class="stat-value text-3xl font-bold text-text-bright">{{ game.turn }}</span>
+          <span class="stat-label text-xs text-text-dim uppercase tracking-wider">tours survecus</span>
         </div>
-        <div class="stat">
-          <span class="stat-value">{{ game.survivors }}</span>
-          <span class="stat-label">survivants</span>
+        <div class="stat flex flex-col items-center gap-1 go-slide-stat-2">
+          <span class="stat-value text-3xl font-bold text-text-bright">{{ game.survivors }}</span>
+          <span class="stat-label text-xs text-text-dim uppercase tracking-wider">survivants</span>
         </div>
       </div>
 
-      <button class="btn btn-primary" @click="onRestart">
+      <button class="btn btn-primary go-btn go-btn-primary font-mono text-base py-3.5 px-8 border-2 border-accent bg-accent text-white rounded-sm cursor-pointer transition-all duration-200 tracking-[0.05rem] mt-2 relative overflow-hidden go-slide-btn" @click="onRestart">
         Recommencer
       </button>
     </div>
   </div>
 </template>
 
-<style scoped>
-.gameover-screen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100dvh;
-  padding: 2rem 1.5rem;
-  text-align: center;
-  position: relative;
-  animation: screen-shake 0.5s ease-out;
+<style>
+/* GameOverScreen animations — unscoped, prefixed with go- */
+
+/* Screen shake on mount */
+.go-shake {
+  animation: go-screen-shake 0.5s ease-out;
 }
 
 /* Red vignette overlay */
-.gameover-screen::before {
+.go-screen::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -64,7 +65,7 @@ function onRestart() {
   z-index: 0;
 }
 
-@keyframes screen-shake {
+@keyframes go-screen-shake {
   0% { transform: translate(0); }
   10% { transform: translate(-6px, 3px); }
   20% { transform: translate(5px, -4px); }
@@ -75,123 +76,58 @@ function onRestart() {
   70%, 100% { transform: translate(0); }
 }
 
-.gameover-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  max-width: 340px;
-  z-index: 1;
+/* Art fade-in */
+.go-fade-in {
+  animation: go-fade-in 0.6s ease-out 0.3s both;
 }
 
-.gameover-art {
-  font-size: 1rem;
-  line-height: 1.2;
-  color: var(--accent);
-  text-shadow: 0 0 12px var(--accent-glow);
-  animation: fade-in 0.6s ease-out 0.3s both;
-}
-
-/* Typewriter effect for the title */
-.gameover-title {
-  font-family: var(--mono);
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.2rem;
-  text-shadow: 0 0 20px var(--accent-glow);
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  width: 0;
-  animation:
-    typewriter 1s steps(14) 0.5s forwards,
-    blink-caret 0.6s step-end 3 0.5s;
-  border-right: 2px solid var(--accent);
-}
-
-@keyframes typewriter {
-  from { width: 0; }
-  to { width: 100%; border-right-color: transparent; }
-}
-
-@keyframes blink-caret {
-  50% { border-right-color: transparent; }
-}
-
-.gameover-reason {
-  font-size: 0.9rem;
-  color: var(--text);
-  line-height: 1.5;
-  padding: 0.75rem 1rem;
-  background: var(--bg-panel);
-  border-radius: var(--radius-md);
-  border-left: 3px solid var(--accent);
-  animation: fade-slide-up 0.5s ease-out 1.6s both;
-}
-
-.gameover-stats {
-  display: flex;
-  gap: 2rem;
-  margin: 0.5rem 0;
-}
-
-/* Stagger animation for stats */
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  animation: fade-slide-up 0.5s ease-out both;
-}
-
-.stat:nth-child(1) {
-  animation-delay: 2s;
-}
-
-.stat:nth-child(2) {
-  animation-delay: 2.3s;
-}
-
-.stat-value {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--text-bright);
-}
-
-.stat-label {
-  font-size: 0.7rem;
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.05rem;
-}
-
-@keyframes fade-in {
+@keyframes go-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes fade-slide-up {
+/* Typewriter title */
+.go-typewriter {
+  width: 0;
+  border-right: 2px solid var(--color-accent);
+  animation:
+    go-typewriter 1s steps(14) 0.5s forwards,
+    go-blink-caret 0.6s step-end 3 0.5s;
+}
+
+@keyframes go-typewriter {
+  from { width: 0; }
+  to { width: 100%; border-right-color: transparent; }
+}
+
+@keyframes go-blink-caret {
+  50% { border-right-color: transparent; }
+}
+
+/* Fade-slide-up used by reason, stats, button */
+@keyframes go-fade-slide-up {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.btn {
-  font-family: var(--mono);
-  font-size: 1rem;
-  padding: 0.85rem 2rem;
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  letter-spacing: 0.05rem;
-  margin-top: 0.5rem;
-  animation: fade-slide-up 0.5s ease-out 2.7s both;
-  position: relative;
-  overflow: hidden;
+.go-slide-reason {
+  animation: go-fade-slide-up 0.5s ease-out 1.6s both;
 }
 
-.btn::before {
+.go-slide-stat-1 {
+  animation: go-fade-slide-up 0.5s ease-out 2s both;
+}
+
+.go-slide-stat-2 {
+  animation: go-fade-slide-up 0.5s ease-out 2.3s both;
+}
+
+.go-slide-btn {
+  animation: go-fade-slide-up 0.5s ease-out 2.7s both;
+}
+
+/* Button scan-line hover */
+.go-btn::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -207,19 +143,13 @@ function onRestart() {
   pointer-events: none;
 }
 
-.btn:hover::before {
+.go-btn:hover::before {
   opacity: 1;
 }
 
-.btn-primary {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-}
-
-.btn-primary:hover {
+.go-btn-primary:hover {
   background: transparent;
-  color: var(--accent);
-  box-shadow: 0 0 15px var(--accent-glow);
+  color: var(--color-accent);
+  box-shadow: 0 0 15px var(--color-accent-glow);
 }
 </style>

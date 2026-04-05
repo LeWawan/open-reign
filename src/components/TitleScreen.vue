@@ -16,21 +16,27 @@ function onContinue() {
 </script>
 
 <template>
-  <div class="title-screen">
-    <div class="title-content">
-      <pre class="camp-art">{{ asciiArt.camp }}</pre>
+  <div class="title-screen ts-fog flex flex-col items-center justify-center h-dvh px-6 py-8 text-center gap-4 relative overflow-hidden">
+    <div class="title-content flex flex-col items-center gap-2 z-1">
+      <pre
+        class="camp-art text-base leading-tight text-accent mb-4 ts-camp-breathe"
+        style="text-shadow: 0 0 10px var(--color-accent-glow)"
+      >{{ asciiArt.camp }}</pre>
 
-      <h1 class="title">OPEN REIGN</h1>
-      <p class="subtitle">France, 2035</p>
-      <p class="tagline">Survivez. Choisissez. Recommencez.</p>
+      <h1
+        class="title font-mono text-[2.8rem] font-bold text-text-bright tracking-[0.3rem] m-0 relative ts-glitch-flicker"
+        style="text-shadow: 0 0 20px var(--color-accent-glow)"
+      >OPEN REIGN</h1>
+      <p class="subtitle text-lg text-accent tracking-[0.15rem]">France, 2035</p>
+      <p class="tagline text-sm text-text-dim mt-1">Survivez. Choisissez. Recommencez.</p>
 
-      <div class="actions">
-        <button class="btn btn-primary" @click="onNewGame">
+      <div class="actions flex flex-col gap-3 mt-8 w-full max-w-[280px]">
+        <button class="btn btn-primary ts-btn ts-btn-primary font-mono text-base py-3.5 px-6 border-2 border-accent bg-accent text-white rounded-sm cursor-pointer transition-all duration-200 tracking-[0.05rem] relative overflow-hidden" @click="onNewGame">
           Nouvelle Partie
         </button>
         <button
           v-if="hasSave"
-          class="btn btn-secondary"
+          class="btn btn-secondary ts-btn ts-btn-secondary font-mono text-base py-3.5 px-6 border-2 border-text-dim bg-transparent text-text-main rounded-sm cursor-pointer transition-all duration-200 tracking-[0.05rem] relative overflow-hidden"
           @click="onContinue"
         >
           Continuer
@@ -38,27 +44,16 @@ function onContinue() {
       </div>
     </div>
 
-    <p class="footer-hint">Swipez pour decider du sort de votre camp</p>
+    <p class="footer-hint absolute bottom-6 text-xs text-text-dim tracking-[0.05rem] z-1 ts-footer-fade">Swipez pour decider du sort de votre camp</p>
   </div>
 </template>
 
-<style scoped>
-.title-screen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100dvh;
-  padding: 2rem 1.5rem;
-  text-align: center;
-  gap: 1rem;
-  position: relative;
-  overflow: hidden;
-}
+<style>
+/* TitleScreen animations — unscoped, prefixed with ts- */
 
-/* Animated fog layers */
-.title-screen::before,
-.title-screen::after {
+/* Fog layers */
+.ts-fog::before,
+.ts-fog::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -66,87 +61,68 @@ function onContinue() {
   opacity: 0.06;
 }
 
-.title-screen::before {
+.ts-fog::before {
   background:
-    radial-gradient(ellipse 80% 40% at 20% 50%, var(--accent), transparent),
-    radial-gradient(ellipse 60% 50% at 80% 60%, var(--accent), transparent);
-  animation: fog-drift 12s ease-in-out infinite alternate;
+    radial-gradient(ellipse 80% 40% at 20% 50%, var(--color-accent), transparent),
+    radial-gradient(ellipse 60% 50% at 80% 60%, var(--color-accent), transparent);
+  animation: ts-fog-drift 12s ease-in-out infinite alternate;
 }
 
-.title-screen::after {
+.ts-fog::after {
   background:
     radial-gradient(ellipse 70% 35% at 60% 40%, rgba(255,255,255,0.3), transparent),
-    radial-gradient(ellipse 50% 60% at 30% 70%, var(--accent), transparent);
-  animation: fog-drift 16s ease-in-out 2s infinite alternate-reverse;
+    radial-gradient(ellipse 50% 60% at 30% 70%, var(--color-accent), transparent);
+  animation: ts-fog-drift 16s ease-in-out 2s infinite alternate-reverse;
 }
 
-@keyframes fog-drift {
+@keyframes ts-fog-drift {
   0% { transform: translateX(-8%) translateY(5%) scale(1); }
   50% { transform: translateX(5%) translateY(-3%) scale(1.05); }
   100% { transform: translateX(8%) translateY(-8%) scale(1.1); }
 }
 
-.title-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  z-index: 1;
+/* Camp art breathing */
+.ts-camp-breathe {
+  animation: ts-camp-breathe 4s ease-in-out infinite;
 }
 
-.camp-art {
-  font-size: 1rem;
-  line-height: 1.2;
-  color: var(--accent);
-  text-shadow: 0 0 10px var(--accent-glow);
-  margin-bottom: 1rem;
-  animation: camp-breathe 4s ease-in-out infinite;
-}
-
-@keyframes camp-breathe {
+@keyframes ts-camp-breathe {
   0%, 100% { transform: scale(1); opacity: 0.85; }
   50% { transform: scale(1.03); opacity: 1; }
 }
 
-.title {
-  font-family: var(--mono);
-  font-size: 2.8rem;
-  font-weight: 700;
-  color: var(--text-bright);
-  letter-spacing: 0.3rem;
-  text-shadow: 0 0 20px var(--accent-glow);
-  margin: 0;
-  position: relative;
-  animation: glitch-flicker 4s linear infinite;
+/* Glitch effect on title */
+.ts-glitch-flicker {
+  animation: ts-glitch-flicker 4s linear infinite;
 }
 
-.title::before,
-.title::after {
+.ts-glitch-flicker::before,
+.ts-glitch-flicker::after {
   content: 'OPEN REIGN';
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.title::before {
-  color: var(--accent);
-  animation: glitch-clip-top 4s linear infinite;
+.ts-glitch-flicker::before {
+  color: var(--color-accent);
+  animation: ts-glitch-clip-top 4s linear infinite;
   clip-path: inset(0 0 65% 0);
 }
 
-.title::after {
-  color: var(--green);
-  animation: glitch-clip-bottom 4s linear infinite;
+.ts-glitch-flicker::after {
+  color: var(--color-ok);
+  animation: ts-glitch-clip-bottom 4s linear infinite;
   clip-path: inset(65% 0 0 0);
 }
 
-@keyframes glitch-flicker {
+@keyframes ts-glitch-flicker {
   0%, 92%, 94%, 96%, 100% { opacity: 1; }
   93% { opacity: 0.85; }
   95% { opacity: 0.9; }
 }
 
-@keyframes glitch-clip-top {
+@keyframes ts-glitch-clip-top {
   0%, 90%, 100% { transform: translate(0); }
   91% { transform: translate(-3px, 1px); }
   92% { transform: translate(2px, -1px); }
@@ -155,7 +131,7 @@ function onContinue() {
   96% { transform: translate(0); }
 }
 
-@keyframes glitch-clip-bottom {
+@keyframes ts-glitch-clip-bottom {
   0%, 90%, 100% { transform: translate(0); }
   91% { transform: translate(3px, -1px); }
   92% { transform: translate(-2px, 1px); }
@@ -164,42 +140,8 @@ function onContinue() {
   96% { transform: translate(0); }
 }
 
-.subtitle {
-  font-size: 1.2rem;
-  color: var(--accent);
-  letter-spacing: 0.15rem;
-}
-
-.tagline {
-  font-size: 0.85rem;
-  color: var(--text-dim);
-  margin-top: 0.25rem;
-}
-
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 2rem;
-  width: 100%;
-  max-width: 280px;
-}
-
-.btn {
-  font-family: var(--mono);
-  font-size: 1rem;
-  padding: 0.85rem 1.5rem;
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  letter-spacing: 0.05rem;
-  position: relative;
-  overflow: hidden;
-}
-
-/* Scan-line hover effect on buttons */
-.btn::before {
+/* Button scan-line hover + neon pulse */
+.ts-btn::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -215,53 +157,36 @@ function onContinue() {
   pointer-events: none;
 }
 
-.btn:hover::before {
+.ts-btn:hover::before {
   opacity: 1;
 }
 
-.btn-primary {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-}
-
-.btn-primary:hover {
+.ts-btn-primary:hover {
   background: transparent;
-  color: var(--accent);
+  color: var(--color-accent);
   box-shadow:
-    0 0 15px var(--accent-glow),
-    inset 0 0 15px var(--accent-dim);
-  animation: btn-neon-pulse 1.5s ease-in-out infinite alternate;
+    0 0 15px var(--color-accent-glow),
+    inset 0 0 15px var(--color-accent-dim);
+  animation: ts-btn-neon-pulse 1.5s ease-in-out infinite alternate;
 }
 
-@keyframes btn-neon-pulse {
-  0% { box-shadow: 0 0 10px var(--accent-glow), inset 0 0 10px var(--accent-dim); }
-  100% { box-shadow: 0 0 25px var(--accent-glow), inset 0 0 20px var(--accent-dim); }
+@keyframes ts-btn-neon-pulse {
+  0% { box-shadow: 0 0 10px var(--color-accent-glow), inset 0 0 10px var(--color-accent-dim); }
+  100% { box-shadow: 0 0 25px var(--color-accent-glow), inset 0 0 20px var(--color-accent-dim); }
 }
 
-.btn-secondary {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--text-dim);
+.ts-btn-secondary:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent-glow);
 }
 
-.btn-secondary:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 10px var(--accent-glow);
+/* Footer fade */
+.ts-footer-fade {
+  animation: ts-footer-fade 3s ease-in-out infinite alternate;
 }
 
-.footer-hint {
-  position: absolute;
-  bottom: 1.5rem;
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  letter-spacing: 0.05rem;
-  z-index: 1;
-  animation: footer-fade 3s ease-in-out infinite alternate;
-}
-
-@keyframes footer-fade {
+@keyframes ts-footer-fade {
   0%, 100% { opacity: 0.5; }
   50% { opacity: 1; }
 }

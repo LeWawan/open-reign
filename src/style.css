@@ -1,40 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #1a1a2e;
+  --color-bg-panel: #16213e;
+  --color-bg-card: #0f3460;
+  --color-accent: #e94560;
+  --color-accent-glow: rgba(233, 69, 96, 0.4);
+  --color-accent-dim: rgba(233, 69, 96, 0.15);
+  --color-text-main: #c4c4d4;
+  --color-text-bright: #eaeaf0;
+  --color-text-dim: #6b6b8d;
+  --color-ok: #4ade80;
+  --color-ok-glow: rgba(74, 222, 128, 0.4);
+  --color-warn: #fbbf24;
+  --color-danger: #ef4444;
+  --color-danger-glow: rgba(239, 68, 68, 0.4);
+
+  --color-gauge-supplies: #e8a040;
+  --color-gauge-supplies-glow: rgba(232, 160, 64, 0.4);
+  --color-gauge-resources: #5b9bd5;
+  --color-gauge-resources-glow: rgba(91, 155, 213, 0.4);
+  --color-gauge-discretion: #9b72cf;
+  --color-gauge-discretion-glow: rgba(155, 114, 207, 0.35);
+  --color-gauge-wellbeing: #5cc98a;
+  --color-gauge-wellbeing-glow: rgba(92, 201, 138, 0.4);
+
+  --font-mono: 'Courier New', ui-monospace, Consolas, monospace;
+}
+
+/* Keep CSS custom properties accessible for inline styles in components */
 :root {
-  --bg: #1a1a2e;
-  --bg-panel: #16213e;
-  --bg-card: #0f3460;
-  --accent: #e94560;
-  --accent-glow: rgba(233, 69, 96, 0.4);
-  --accent-dim: rgba(233, 69, 96, 0.15);
-  --text: #c4c4d4;
-  --text-bright: #eaeaf0;
-  --text-dim: #6b6b8d;
-  --green: #4ade80;
-  --green-glow: rgba(74, 222, 128, 0.4);
-  --yellow: #fbbf24;
-  --red: #ef4444;
-  --red-glow: rgba(239, 68, 68, 0.4);
+  --bg: var(--color-bg);
+  --bg-panel: var(--color-bg-panel);
+  --bg-card: var(--color-bg-card);
+  --accent: var(--color-accent);
+  --accent-glow: var(--color-accent-glow);
+  --text: var(--color-text-main);
+  --text-bright: var(--color-text-bright);
+  --text-dim: var(--color-text-dim);
+  --green: var(--color-ok);
+  --green-glow: var(--color-ok-glow);
+  --red: var(--color-danger);
+  --red-glow: var(--color-danger-glow);
+  --gauge-supplies: var(--color-gauge-supplies);
+  --gauge-supplies-glow: var(--color-gauge-supplies-glow);
+  --gauge-resources: var(--color-gauge-resources);
+  --gauge-resources-glow: var(--color-gauge-resources-glow);
+  --gauge-discretion: var(--color-gauge-discretion);
+  --gauge-discretion-glow: var(--color-gauge-discretion-glow);
+  --gauge-wellbeing: var(--color-gauge-wellbeing);
+  --gauge-wellbeing-glow: var(--color-gauge-wellbeing-glow);
 
-  /* Gauge identity colors */
-  --gauge-supplies: #e8a040;
-  --gauge-supplies-glow: rgba(232, 160, 64, 0.4);
-  --gauge-supplies-dim: rgba(232, 160, 64, 0.12);
-  --gauge-resources: #5b9bd5;
-  --gauge-resources-glow: rgba(91, 155, 213, 0.4);
-  --gauge-resources-dim: rgba(91, 155, 213, 0.12);
-  --gauge-discretion: #9b72cf;
-  --gauge-discretion-glow: rgba(155, 114, 207, 0.35);
-  --gauge-discretion-dim: rgba(155, 114, 207, 0.1);
-  --gauge-wellbeing: #5cc98a;
-  --gauge-wellbeing-glow: rgba(92, 201, 138, 0.4);
-  --gauge-wellbeing-dim: rgba(92, 201, 138, 0.12);
-
-  --mono: 'Courier New', ui-monospace, Consolas, monospace;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --scanline-alpha: 0.03;
-
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: 16px;
   line-height: 1.4;
   color: var(--text);
@@ -43,47 +60,27 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
 body {
-  margin: 0;
-  overflow: hidden;
-  height: 100dvh;
-  width: 100vw;
+  @apply m-0 overflow-hidden h-dvh w-screen;
 }
 
 #app {
-  width: 100%;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  max-width: 480px;
-  margin: 0 auto;
-  position: relative;
-  overflow: hidden;
+  @apply w-full h-dvh flex flex-col max-w-[480px] mx-auto relative overflow-hidden;
 }
 
-/* Global scanline overlay */
+/* Scanline overlay */
 #app::after {
   content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
+  @apply fixed inset-0 pointer-events-none z-[9999];
   background: repeating-linear-gradient(
     0deg,
     transparent,
     transparent 2px,
-    rgba(0, 0, 0, var(--scanline-alpha)) 2px,
-    rgba(0, 0, 0, var(--scanline-alpha)) 4px
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
   );
 }
 
-/* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -144,7 +144,7 @@ onUnmounted(() => {
 <template>
   <div
     ref="cardEl"
-    class="swipe-card"
+    class="swipe-card relative bg-bg-card border border-white/[0.08] rounded-xl px-4 py-5 w-full max-w-[340px] min-h-[260px] flex flex-col items-center gap-2.5 cursor-grab select-none touch-none shadow-lg"
     :style="cardStyle"
     @mousedown.prevent="onPointerDown"
     @mousemove.prevent="onPointerMove"
@@ -155,48 +155,33 @@ onUnmounted(() => {
     @touchend="onPointerUp"
     @touchcancel="onPointerUp"
   >
-    <div class="card-hint card-hint--left" :style="{ opacity: hintLeft }">
+    <div class="card-hint card-hint--left absolute top-1/2 text-xs font-bold uppercase tracking-wide px-2.5 py-1.5 rounded pointer-events-none max-w-[40%] text-center" :style="{ opacity: hintLeft }">
       {{ card.choices?.left?.text || '<<<' }}
     </div>
-    <div class="card-hint card-hint--right" :style="{ opacity: hintRight }">
+    <div class="card-hint card-hint--right absolute top-1/2 text-xs font-bold uppercase tracking-wide px-2.5 py-1.5 rounded pointer-events-none max-w-[40%] text-center" :style="{ opacity: hintRight }">
       {{ card.choices?.right?.text || '>>>' }}
     </div>
 
-    <div class="card-character">{{ card.character }}</div>
+    <div class="card-character text-xs text-accent font-semibold tracking-wide uppercase">{{ card.character }}</div>
 
-    <pre class="card-art">{{ artDisplay }}</pre>
+    <pre class="card-art text-xs leading-tight text-text-dim text-center">{{ artDisplay }}</pre>
 
-    <p class="card-text">{{ card.text }}</p>
+    <p class="card-text text-sm text-text-bright text-center leading-relaxed px-1">{{ card.text }}</p>
   </div>
 </template>
 
 <style scoped>
+/* Preserve 3D for card tilt effect */
 .swipe-card {
-  position: relative;
-  background: var(--bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem 1rem;
-  width: 100%;
-  max-width: 340px;
-  min-height: 260px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
   transform-style: preserve-3d;
 }
 
-/* Weathered paper texture via noise-like pattern */
+/* Weathered paper texture */
 .swipe-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   pointer-events: none;
   background:
     radial-gradient(ellipse at 20% 15%, rgba(255,255,255,0.03), transparent 50%),
@@ -204,7 +189,7 @@ onUnmounted(() => {
   mix-blend-mode: overlay;
 }
 
-/* Aged corner folds */
+/* Aged corner fold */
 .swipe-card::after {
   content: '';
   position: absolute;
@@ -213,7 +198,7 @@ onUnmounted(() => {
   width: 24px;
   height: 24px;
   background: linear-gradient(225deg, var(--bg) 50%, rgba(255,255,255,0.04) 50%);
-  border-radius: 0 var(--radius-lg) 0 0;
+  border-radius: 0 var(--radius-xl) 0 0;
   pointer-events: none;
 }
 
@@ -221,20 +206,9 @@ onUnmounted(() => {
   cursor: grabbing;
 }
 
+/* Hint positioning and transitions */
 .card-hint {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05rem;
-  padding: 0.4rem 0.6rem;
-  border-radius: var(--radius-sm);
-  pointer-events: none;
   transition: opacity 0.15s ease;
-  max-width: 40%;
-  text-align: center;
 }
 
 .card-hint--left {
@@ -255,27 +229,8 @@ onUnmounted(() => {
   box-shadow: 0 0 12px var(--green-glow), inset 0 0 8px rgba(74, 222, 128, 0.1);
 }
 
-.card-character {
-  font-size: 0.8rem;
-  color: var(--accent);
-  font-weight: 600;
-  letter-spacing: 0.05rem;
-  text-transform: uppercase;
-}
-
-.card-art {
-  font-size: 0.8rem;
-  line-height: 1.15;
-  color: var(--text-dim);
-  text-align: center;
-}
-
+/* Card text separator */
 .card-text {
-  font-size: 0.85rem;
-  color: var(--text-bright);
-  text-align: center;
-  line-height: 1.45;
-  padding: 0 0.25rem;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   padding-top: 0.6rem;
 }

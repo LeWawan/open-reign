@@ -32,8 +32,8 @@ function getSurvivorsDelta() {
 </script>
 
 <template>
-  <div class="game-screen">
-    <section class="gauges">
+  <div class="game-screen flex flex-col h-dvh px-3 pt-3 pb-2 gap-2 relative">
+    <section class="gauges flex flex-col gap-1 pb-2 border-b border-white/5">
       <GaugeBar
         v-for="key in gaugeKeys"
         :key="key"
@@ -45,10 +45,10 @@ function getSurvivorsDelta() {
       />
     </section>
 
-    <section class="info-bar">
-      <span class="info-item">📍 {{ game.location }}</span>
-      <span class="info-item">Jour {{ game.turn }}</span>
-      <span class="info-item survivors-item">
+    <section class="info-bar flex justify-between items-center py-1 px-1 text-xs text-text-dim gap-1">
+      <span class="info-item whitespace-nowrap bg-bg-panel px-2.5 py-1 rounded-full border border-white/[0.06] text-[0.65rem] tracking-wide">📍 {{ game.location }}</span>
+      <span class="info-item whitespace-nowrap bg-bg-panel px-2.5 py-1 rounded-full border border-white/[0.06] text-[0.65rem] tracking-wide">Jour {{ game.turn }}</span>
+      <span class="info-item survivors-item relative whitespace-nowrap bg-bg-panel px-2.5 py-1 rounded-full border border-white/[0.06] text-[0.65rem] tracking-wide">
         👥 {{ game.survivors }}
         <span
           v-if="getSurvivorsDelta() !== 0"
@@ -60,7 +60,7 @@ function getSurvivorsDelta() {
       </span>
     </section>
 
-    <section class="card-area">
+    <section class="card-area flex-1 flex items-center justify-center overflow-visible relative">
       <SwipeCard
         v-if="game.currentCard"
         :key="game.currentCard.id"
@@ -71,30 +71,21 @@ function getSurvivorsDelta() {
       />
     </section>
 
-    <section v-if="game.currentCard" class="choices">
-      <div class="choice choice--left">
-        <span class="choice-arrow">←</span>
-        <span class="choice-text">{{ game.currentCard.choices?.left?.text }}</span>
+    <section v-if="game.currentCard" class="choices flex justify-between gap-3 py-2 border-t border-white/5">
+      <div class="choice choice--left flex items-center gap-1 text-[0.72rem] text-text-dim max-w-[48%] text-left">
+        <span class="choice-arrow text-sm text-accent shrink-0">←</span>
+        <span class="choice-text leading-tight">{{ game.currentCard.choices?.left?.text }}</span>
       </div>
-      <div class="choice choice--right">
-        <span class="choice-text">{{ game.currentCard.choices?.right?.text }}</span>
-        <span class="choice-arrow">→</span>
+      <div class="choice choice--right flex items-center gap-1 text-[0.72rem] text-text-dim max-w-[48%] text-right ml-auto">
+        <span class="choice-text leading-tight">{{ game.currentCard.choices?.right?.text }}</span>
+        <span class="choice-arrow text-sm text-accent shrink-0">→</span>
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-.game-screen {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  padding: 0.75rem 0.75rem 0.5rem;
-  gap: 0.5rem;
-  position: relative;
-}
-
-/* Subtle grid background texture */
+/* Grid background texture */
 .game-screen::before {
   content: '';
   position: absolute;
@@ -107,83 +98,7 @@ function getSurvivorsDelta() {
   mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black, transparent);
 }
 
-.gauges {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.info-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.35rem 0.25rem;
-  font-size: 0.7rem;
-  color: var(--text-dim);
-  gap: 0.35rem;
-}
-
-.info-item {
-  white-space: nowrap;
-  background: var(--bg-panel);
-  padding: 0.25rem 0.6rem;
-  border-radius: 100px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 0.65rem;
-  letter-spacing: 0.03rem;
-}
-
-.card-area {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-  position: relative;
-}
-
-.choices {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.4rem 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.72rem;
-  color: var(--text-dim);
-  max-width: 48%;
-}
-
-.choice--left {
-  text-align: left;
-}
-
-.choice--right {
-  text-align: right;
-  margin-left: auto;
-}
-
-.choice-arrow {
-  font-size: 0.85rem;
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-.choice-text {
-  line-height: 1.3;
-}
-
-.survivors-item {
-  position: relative;
-}
-
+/* Survivors delta animation */
 .survivors-delta {
   font-size: 0.6rem;
   font-weight: 800;
