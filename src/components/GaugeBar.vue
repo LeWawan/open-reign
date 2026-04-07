@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch, ref } from 'vue'
+import { computed, watch, ref, onMounted } from 'vue'
 
 const props = defineProps({
   gaugeKey: { type: String, default: '' },
@@ -42,10 +42,30 @@ const previewValue = computed(() => {
 const isLow = computed(() => props.value <= 20)
 const isCritical = computed(() => props.value <= 15)
 const sparkActive = ref(false)
+const changeDir = ref(null)
+const displayValue = ref(props.value)
+let rafId = null
 
-watch(() => props.value, () => {
+watch(() => props.value, (newVal, oldVal) => {
   sparkActive.value = true
   setTimeout(() => { sparkActive.value = false }, 400)
+
+  // Flash direction
+  changeDir.value = newVal > oldVal ? 'up' : 'down'
+  setTimeout(() => { changeDir.value = null }, 600)
+
+  // Animated counter
+  if (rafId) cancelAnimationFrame(rafId)
+  const start = oldVal ?? newVal
+  const diff = newVal - start
+  const duration = 400
+  const startTime = performance.now()
+  function tick(now) {
+    const t = Math.min(1, (now - startTime) / duration)
+    displayValue.value = Math.round(start + diff * t)
+    if (t < 1) rafId = requestAnimationFrame(tick)
+  }
+  rafId = requestAnimationFrame(tick)
 })
 </script>
 
@@ -55,6 +75,8 @@ watch(() => props.value, () => {
     :class="[
       `gauge--${gaugeKey}`,
       {
+        'gauge--flash-up': changeDir === 'up',
+        'gauge--flash-down': changeDir === 'down',
         'gauge--low': isLow,
         'gauge--critical': isCritical,
         'gauge--discretion': gaugeKey === 'discretion',
@@ -69,7 +91,7 @@ watch(() => props.value, () => {
       <span
         class="gauge-value font-bold text-[0.65rem] min-w-[2.2rem] text-right transition-colors duration-300"
         :style="{ color: 'var(--g-color)' }"
-      >{{ value }}%</span>
+      >{{ displayValue }}%</span>
       <span
         v-if="previewDelta !== 0"
         class="gauge-delta text-[0.65rem] font-extrabold px-0.5 rounded-sm"
@@ -110,8 +132,25 @@ watch(() => props.value, () => {
   margin-top: 0.1rem;
 }
 
-/* Fill gradient and glow — uses CSS custom properties, not expressible in Tailwind */
+/* Flash on value change */
+.gauge--flash-up {
+  animation: gauge-flash-green 0.6s ease-out;
+}
+.gauge--flash-down {
+  animation: gauge-flash-red 0.6s ease-out;
+}
+@keyframes gauge-flash-green {
+  0% { background-color: rgba(74, 222, 128, 0.15); }
+  100% { background-color: transparent; }
+}
+@keyframes gauge-flash-red {
+  0% { background-color: rgba(239, 68, 68, 0.15); }
+  100% { background-color: transparent; }
+}
+
+/* Fill gradient and glow */
 .gauge-fill {
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--g-color) 90%, white) 0%,
@@ -121,9 +160,14 @@ watch(() => props.value, () => {
   box-shadow: 0 0 6px var(--g-glow);
 }
 
-/* Delta pulse animation */
+/* Delta pop-in + pulse */
 .gauge-delta {
-  animation: delta-pulse 0.5s ease infinite alternate;
+  animation: delta-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), delta-pulse 0.5s ease 0.3s infinite alternate;
+}
+@keyframes delta-pop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 @keyframes delta-pulse {

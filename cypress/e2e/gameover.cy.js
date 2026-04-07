@@ -71,7 +71,7 @@ describe('Game Over', () => {
 
     cy.get('.gameover-stats', { timeout: 60000 }).should('be.visible')
     cy.get('.stat-value').should('have.length', 2)
-    cy.get('.stat-label').eq(0).should('contain', 'tours')
+    cy.get('.stat-label').eq(0).should('contain', 'jours')
     cy.get('.stat-label').eq(1).should('contain', 'survivants')
   })
 

@@ -19,6 +19,11 @@ const isExiting = ref(false)
 const exitDirection = ref(null)
 const startX = ref(0)
 const cardEl = ref(null)
+const hasEntered = ref(false)
+
+onMounted(() => {
+  requestAnimationFrame(() => { hasEntered.value = true })
+})
 
 const rotation = computed(() => offsetX.value * 0.12)
 const tiltY = computed(() => offsetX.value * 0.05)
@@ -87,6 +92,7 @@ function onPointerMove(e) {
     : offsetX.value > PREVIEW_THRESHOLD ? 'right' : null
 
   if (dir !== lastEmittedDir) {
+    if (dir && !lastEmittedDir) navigator.vibrate?.(5)
     lastEmittedDir = dir
     dir ? emit('preview', dir) : emit('clear-preview')
   }
@@ -108,6 +114,7 @@ function onPointerUp() {
 }
 
 function triggerChoice(direction) {
+  navigator.vibrate?.(15)
   isExiting.value = true
   exitDirection.value = direction
   emit('clear-preview')
@@ -145,6 +152,7 @@ onUnmounted(() => {
   <div
     ref="cardEl"
     class="swipe-card relative bg-bg-card border border-white/[0.08] rounded-xl px-4 py-5 w-full max-w-[340px] min-h-[260px] flex flex-col items-center gap-2.5 cursor-grab select-none touch-none shadow-lg"
+    :class="{ 'card-entering': !hasEntered, 'card-entered': hasEntered }"
     :style="cardStyle"
     @mousedown.prevent="onPointerDown"
     @mousemove.prevent="onPointerMove"
@@ -206,9 +214,25 @@ onUnmounted(() => {
   cursor: grabbing;
 }
 
+/* Card entrance bounce */
+.card-entering {
+  opacity: 0;
+  transform: translateY(30px) scale(0.95);
+}
+.card-entered {
+  animation: card-enter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 /* Hint positioning and transitions */
 .card-hint {
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.2s ease;
+}
+.card-hint--left, .card-hint--right {
+  transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .card-hint--left {

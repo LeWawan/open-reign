@@ -19,7 +19,7 @@ function onContinue() {
   <div class="title-screen ts-fog flex flex-col items-center justify-center h-dvh px-6 py-8 text-center gap-4 relative overflow-hidden">
     <div class="title-content flex flex-col items-center gap-2 z-1">
       <pre
-        class="camp-art text-base leading-tight text-accent mb-4 ts-camp-breathe"
+        class="camp-art text-base leading-tight text-accent mb-4 ts-camp-breathe ts-stagger-1"
         style="text-shadow: 0 0 10px var(--color-accent-glow)"
       >{{ asciiArt.camp }}</pre>
 
@@ -27,10 +27,10 @@ function onContinue() {
         class="title font-mono text-[2.8rem] font-bold text-text-bright tracking-[0.3rem] m-0 relative ts-glitch-flicker"
         style="text-shadow: 0 0 20px var(--color-accent-glow)"
       >OPEN REIGN</h1>
-      <p class="subtitle text-lg text-accent tracking-[0.15rem]">France, 2035</p>
-      <p class="tagline text-sm text-text-dim mt-1">Survivez. Choisissez. Recommencez.</p>
+      <p class="subtitle text-lg text-accent tracking-[0.15rem] ts-stagger-3">France, 2035</p>
+      <p class="tagline text-sm text-text-dim mt-1 ts-stagger-4">Survivez. Choisissez. Recommencez.</p>
 
-      <div class="actions flex flex-col gap-3 mt-8 w-full max-w-[280px]">
+      <div class="actions flex flex-col gap-3 mt-8 w-full max-w-[280px] ts-stagger-5">
         <button class="btn btn-primary ts-btn ts-btn-primary font-mono text-base py-3.5 px-6 border-2 border-accent bg-accent text-white rounded-sm cursor-pointer transition-all duration-200 tracking-[0.05rem] relative overflow-hidden" @click="onNewGame">
           Nouvelle Partie
         </button>
@@ -179,6 +179,40 @@ function onContinue() {
   border-color: var(--color-accent);
   color: var(--color-accent);
   box-shadow: 0 0 10px var(--color-accent-glow);
+}
+
+/* Staggered entrance */
+.ts-stagger-1, .ts-stagger-3, .ts-stagger-4, .ts-stagger-5 {
+  animation: ts-slide-in 0.6s ease-out both;
+}
+.ts-stagger-1 { animation-delay: 0s; }
+.ts-stagger-3 { animation-delay: 0.4s; }
+.ts-stagger-4 { animation-delay: 0.6s; }
+.ts-stagger-5 { animation-delay: 0.8s; }
+
+@keyframes ts-slide-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Floating embers */
+.title-content::before {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  box-shadow:
+    40px 0 #e94560, 120px 30px #e94560, 200px -20px rgba(233,69,96,0.5),
+    -60px 50px #e94560, -120px -40px rgba(233,69,96,0.3), 160px 60px #e94560;
+  animation: ts-embers 6s ease-in-out infinite;
+  pointer-events: none;
+  opacity: 0.4;
+}
+@keyframes ts-embers {
+  0% { transform: translateY(0); opacity: 0.4; }
+  50% { transform: translateY(-40px); opacity: 0.7; }
+  100% { transform: translateY(-80px); opacity: 0; }
 }
 
 /* Footer fade */

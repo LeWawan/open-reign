@@ -58,6 +58,8 @@ describe('Sauvegarde et chargement', () => {
     cy.get('body').type('{leftArrow}')
     cy.wait(400)
 
+    // Wait for gauge animation to settle
+    cy.wait(500)
     // Read gauge values from the DOM
     const gaugeValues = []
     cy.get('.gauge-value').each(($el) => {

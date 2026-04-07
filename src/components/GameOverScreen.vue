@@ -32,7 +32,7 @@ function onRestart() {
       <div class="gameover-stats flex gap-8 my-2">
         <div class="stat flex flex-col items-center gap-1 go-slide-stat-1">
           <span class="stat-value text-3xl font-bold text-text-bright">{{ game.turn }}</span>
-          <span class="stat-label text-xs text-text-dim uppercase tracking-wider">tours survecus</span>
+          <span class="stat-label text-xs text-text-dim uppercase tracking-wider">jours survecus</span>
         </div>
         <div class="stat flex flex-col items-center gap-1 go-slide-stat-2">
           <span class="stat-value text-3xl font-bold text-text-bright">{{ game.survivors }}</span>
@@ -147,9 +147,18 @@ function onRestart() {
   opacity: 1;
 }
 
+.go-btn-primary {
+  animation: go-fade-slide-up 0.5s ease-out 2.7s both, go-btn-pulse 2s ease-in-out 3.2s infinite alternate;
+}
+
 .go-btn-primary:hover {
   background: transparent;
   color: var(--color-accent);
   box-shadow: 0 0 15px var(--color-accent-glow);
+}
+
+@keyframes go-btn-pulse {
+  from { box-shadow: 0 0 5px var(--color-accent-glow); }
+  to { box-shadow: 0 0 20px var(--color-accent-glow), 0 0 40px var(--color-accent-dim); }
 }
 </style>
