@@ -38,8 +38,14 @@ function getInitialGauges(): Gauges {
     supplies: 60,
     resources: 50,
     discretion: 80,
-    wellbeing: 65
+    wellbeing: 65,
+    thirst: 75
   }
+}
+
+const DAILY_DECAY: Partial<Record<GaugeKey, number>> = {
+  supplies: -3,
+  thirst: -5
 }
 
 interface GameStoreState {
@@ -54,6 +60,7 @@ interface GameStoreState {
   usedCardIds: Set<string>
   swipeDirection: SwipeDirection | null
   previewEffects: CardEffects | null
+  playerName: string
 }
 
 export const useGameStore = defineStore('game', {
@@ -68,7 +75,8 @@ export const useGameStore = defineStore('game', {
     allCards: [],
     usedCardIds: new Set(),
     swipeDirection: null,
-    previewEffects: null
+    previewEffects: null,
+    playerName: ''
   }),
 
   getters: {
@@ -79,20 +87,26 @@ export const useGameStore = defineStore('game', {
 
     gaugeLabels(): Record<GaugeKey, string> {
       return {
-        supplies: 'Vivres',
-        resources: 'Ressources',
-        discretion: 'Discrétion',
-        wellbeing: 'Bien-être'
+        wellbeing: 'Santé',
+        thirst: 'Soif',
+        resources: 'Énergie',
+        supplies: 'Faim',
+        discretion: 'Moral'
       }
     },
 
     gaugeIcons(): Record<GaugeKey, string> {
       return {
+        wellbeing: '❤',
+        thirst: '💧',
+        resources: '⚡',
         supplies: '🍞',
-        resources: '🔧',
-        discretion: '🤫',
-        wellbeing: '💚'
+        discretion: '🧠'
       }
+    },
+
+    gaugeOrder(): GaugeKey[] {
+      return ['wellbeing', 'thirst', 'resources', 'supplies', 'discretion']
     },
 
     isGameOver(state): boolean {
@@ -137,6 +151,10 @@ export const useGameStore = defineStore('game', {
       this.screen = 'game'
     },
 
+    setPlayerName(name: string): void {
+      this.playerName = name.trim().slice(0, 20)
+    },
+
     drawCard(): void {
       const { drawCardWithFallback } = useCardFiltering()
       
@@ -179,6 +197,15 @@ export const useGameStore = defineStore('game', {
 
       this.usedCardIds.add(this.currentCard.id)
       this.turn++
+
+      // Daily decay (Soif & Faim) per game design doc
+      for (const [key, delta] of Object.entries(DAILY_DECAY)) {
+        const gaugeKey = key as GaugeKey
+        if (gaugeKey in this.gauges) {
+          this.gauges[gaugeKey] = Math.max(0, Math.min(100, this.gauges[gaugeKey] + delta))
+        }
+      }
+
       this.swipeDirection = null
       this.previewEffects = null
 
@@ -228,7 +255,8 @@ export const useGameStore = defineStore('game', {
         survivors: this.survivors,
         gauges: { ...this.gauges },
         usedCardIds: [...this.usedCardIds],
-        currentCardId: this.currentCard?.id
+        currentCardId: this.currentCard?.id,
+        playerName: this.playerName
       }
 
       const storage = useLocalStorage(SAVE_KEY)
@@ -245,11 +273,13 @@ export const useGameStore = defineStore('game', {
       this.location = save.location
       this.turn = save.turn
       this.survivors = save.survivors
-      this.gauges = save.gauges
+      // Migration: ensure thirst gauge exists for older saves
+      this.gauges = { ...getInitialGauges(), ...save.gauges }
       this.usedCardIds = new Set(save.usedCardIds)
       this.gameOverReason = ''
       this.swipeDirection = null
       this.previewEffects = null
+      this.playerName = save.playerName ?? ''
 
       const card = this.allCards.find(c => c.id === save.currentCardId)
       if (card) {

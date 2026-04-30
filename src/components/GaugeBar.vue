@@ -15,6 +15,7 @@ const gaugeColor = computed(() => {
     resources: 'var(--gauge-resources)',
     discretion: 'var(--gauge-discretion)',
     wellbeing: 'var(--gauge-wellbeing)',
+    thirst: 'var(--gauge-thirst)',
   }
   return map[props.gaugeKey] || 'var(--text-dim)'
 })
@@ -25,6 +26,7 @@ const gaugeGlow = computed(() => {
     resources: 'var(--gauge-resources-glow)',
     discretion: 'var(--gauge-discretion-glow)',
     wellbeing: 'var(--gauge-wellbeing-glow)',
+    thirst: 'var(--gauge-thirst-glow)',
   }
   return map[props.gaugeKey] || 'transparent'
 })
@@ -71,7 +73,7 @@ watch(() => props.value, (newVal, oldVal) => {
 
 <template>
   <div
-    class="gauge w-full py-0.5"
+    class="gauge flex items-center gap-2 w-full py-1"
     :class="[
       `gauge--${gaugeKey}`,
       {
@@ -79,29 +81,15 @@ watch(() => props.value, (newVal, oldVal) => {
         'gauge--flash-down': changeDir === 'down',
         'gauge--low': isLow,
         'gauge--critical': isCritical,
-        'gauge--discretion': gaugeKey === 'discretion',
         'gauge--spark': sparkActive,
       },
     ]"
     :style="{ '--g-color': gaugeColor, '--g-glow': gaugeGlow }"
   >
-    <div class="gauge-header flex items-center gap-1 text-[0.65rem] mb-0.5">
-      <span class="gauge-icon text-[0.7rem] w-4 text-center transition-[filter] duration-300">{{ icon }}</span>
-      <span class="gauge-label text-text-dim flex-1 text-[0.55rem] uppercase tracking-wider opacity-70">{{ label }}</span>
-      <span
-        class="gauge-value font-bold text-[0.65rem] min-w-[2.2rem] text-right transition-colors duration-300"
-        :style="{ color: 'var(--g-color)' }"
-      >{{ displayValue }}%</span>
-      <span
-        v-if="previewDelta !== 0"
-        class="gauge-delta text-[0.65rem] font-extrabold px-0.5 rounded-sm"
-        :class="previewDelta > 0 ? 'delta-up text-ok bg-ok/10' : 'delta-down text-danger bg-danger/10'"
-      >
-        {{ previewDelta > 0 ? '+' : '' }}{{ previewDelta }}
-      </span>
-    </div>
+    <span class="gauge-icon text-base w-5 text-center leading-none flex-shrink-0">{{ icon }}</span>
+    <span class="gauge-label flex-shrink-0 text-[0.7rem] font-extrabold uppercase tracking-wide w-[3.5rem]">{{ label }}</span>
     <div
-      class="gauge-track relative w-full h-2 bg-white/5 rounded overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)] transition-shadow duration-300"
+      class="gauge-track relative flex-1 h-3 bg-black/[0.06] rounded-full overflow-hidden"
       role="progressbar"
       :aria-valuenow="value"
       aria-valuemin="0"
@@ -109,12 +97,12 @@ watch(() => props.value, (newVal, oldVal) => {
       :aria-label="label"
     >
       <div
-        class="gauge-fill absolute top-0 left-0 h-full rounded transition-[width] duration-500"
+        class="gauge-fill absolute top-0 left-0 h-full rounded-full transition-[width] duration-500"
         :style="{ width: value + '%' }"
       />
       <div
         v-if="previewDelta !== 0"
-        class="gauge-preview absolute top-0 h-full rounded z-[1]"
+        class="gauge-preview absolute top-0 h-full rounded-full z-[1]"
         :style="{
           left: Math.min(value, previewValue) + '%',
           width: Math.abs(previewDelta) + '%',
@@ -122,14 +110,31 @@ watch(() => props.value, (newVal, oldVal) => {
         }"
       />
     </div>
+    <span
+      class="gauge-value font-extrabold text-[0.75rem] min-w-[2.4rem] text-right tabular-nums"
+      :style="{ color: 'var(--g-color)' }"
+    >{{ displayValue }}%</span>
+    <span
+      v-if="previewDelta !== 0"
+      class="gauge-delta text-[0.65rem] font-black px-1 py-0.5 rounded leading-none"
+      :class="previewDelta > 0 ? 'delta-up text-white bg-ok' : 'delta-down text-white bg-danger'"
+    >
+      {{ previewDelta > 0 ? '+' : '' }}{{ previewDelta }}
+    </span>
   </div>
 </template>
 
 <style>
-/* Sibling separator */
-.gauge + .gauge {
-  border-top: 1px solid rgba(255, 255, 255, 0.03);
-  margin-top: 0.1rem;
+/* BitLife: flat fills, no glow, color label */
+.gauge-label,
+.gauge-value,
+.gauge-delta {
+  font-family: var(--font-bd-display);
+  letter-spacing: 0.04em;
+}
+
+.gauge-label {
+  color: var(--g-color, var(--text-dim));
 }
 
 /* Flash on value change */
@@ -140,7 +145,7 @@ watch(() => props.value, (newVal, oldVal) => {
   animation: gauge-flash-red 0.6s ease-out;
 }
 @keyframes gauge-flash-green {
-  0% { background-color: rgba(74, 222, 128, 0.15); }
+  0% { background-color: rgba(34, 197, 94, 0.15); }
   100% { background-color: transparent; }
 }
 @keyframes gauge-flash-red {
@@ -148,16 +153,10 @@ watch(() => props.value, (newVal, oldVal) => {
   100% { background-color: transparent; }
 }
 
-/* Fill gradient and glow */
+/* Flat solid fill — BitLife style */
 .gauge-fill {
   transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--g-color) 90%, white) 0%,
-    var(--g-color) 50%,
-    color-mix(in srgb, var(--g-color) 80%, black) 100%
-  );
-  box-shadow: 0 0 6px var(--g-glow);
+  background: var(--g-color);
 }
 
 /* Delta pop-in + pulse */

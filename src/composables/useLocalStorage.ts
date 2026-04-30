@@ -118,7 +118,7 @@ function isValidSaveData(data: unknown): data is SaveData {
  * Normalise les données sauvegardées (clamp des valeurs, etc.)
  */
 function normalizeSaveData(data: SaveData): SaveData {
-  return {
+  const out: SaveData = {
     location: data.location,
     turn: Math.max(0, Math.floor(data.turn)),
     survivors: Math.max(0, Math.floor(data.survivors)),
@@ -126,6 +126,8 @@ function normalizeSaveData(data: SaveData): SaveData {
     usedCardIds: data.usedCardIds,
     currentCardId: data.currentCardId
   }
+  if (data.playerName !== undefined) out.playerName = data.playerName
+  return out
 }
 
 /**
@@ -133,10 +135,11 @@ function normalizeSaveData(data: SaveData): SaveData {
  */
 function normalizeGauges(gauges: Gauges): Gauges {
   return {
-    supplies: clamp(gauges.supplies, 0, 100),
-    resources: clamp(gauges.resources, 0, 100),
-    discretion: clamp(gauges.discretion, 0, 100),
-    wellbeing: clamp(gauges.wellbeing, 0, 100)
+    supplies: clamp(gauges.supplies ?? 60, 0, 100),
+    resources: clamp(gauges.resources ?? 50, 0, 100),
+    discretion: clamp(gauges.discretion ?? 80, 0, 100),
+    wellbeing: clamp(gauges.wellbeing ?? 65, 0, 100),
+    thirst: clamp(gauges.thirst ?? 75, 0, 100)
   }
 }
 

@@ -6,7 +6,7 @@ export type Screen = 'title' | 'game' | 'gameover'
 
 export type Phase = 'early' | 'mid' | 'late' | 'any' | 'gameover'
 
-export type GaugeKey = 'supplies' | 'resources' | 'discretion' | 'wellbeing'
+export type GaugeKey = 'supplies' | 'resources' | 'discretion' | 'wellbeing' | 'thirst'
 
 export type SwipeDirection = 'left' | 'right'
 
@@ -25,6 +25,7 @@ export interface Gauges {
   resources: number
   discretion: number
   wellbeing: number
+  thirst: number
 }
 
 export interface CardEffects extends Partial<Gauges> {
@@ -68,6 +69,7 @@ export interface SaveData {
   gauges: Gauges
   usedCardIds: string[]
   currentCardId: string | undefined
+  playerName?: string
 }
 
 export interface GameState {

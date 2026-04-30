@@ -24,8 +24,8 @@ function onContinue() {
       >{{ asciiArt.camp }}</pre>
 
       <h1
-        class="title font-mono text-[2.8rem] font-bold text-text-bright tracking-[0.3rem] m-0 relative ts-glitch-flicker"
-        style="text-shadow: 0 0 20px var(--color-accent-glow)"
+        class="title text-[3.2rem] font-black text-text-bright tracking-[0.2rem] m-0 relative ts-glitch-flicker"
+        style="text-shadow: 0 0 20px var(--color-accent-glow); font-family: var(--font-bd-display);"
       >OPEN REIGN</h1>
       <p class="subtitle text-lg text-accent tracking-[0.15rem] ts-stagger-3">France, 2035</p>
       <p class="tagline text-sm text-text-dim mt-1 ts-stagger-4">Survivez. Choisissez. Recommencez.</p>
